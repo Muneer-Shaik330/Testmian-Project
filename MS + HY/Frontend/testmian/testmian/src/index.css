@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(10px);
+}
+
+.dark {
+  --card-bg: rgba(30, 41, 59, 0.7);
+  --glass-blur: blur(10px);
+}
+
+
+
+.glass {
+  background: var(--card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 10px 25px -15px rgba(0,0,0,0.15);
+}
+
+.dark .glass, .blue .glass, .green .glass {
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 25px -15px rgba(0,0,0,0.3);
+}
+
+/* Creamish white for navbar */
+.navbar-cream {
+  background-color: #fdfcf9;
+  background-color: rgba(253, 252, 249, 0.9);
+}
+
+.dark .navbar-cream {
+  background-color: #1e293b;
+  background-color: rgba(30, 41, 59, 0.9);
+}
+
+
+.green .navbar-cream {
+  background-color: #14532d;
+  background-color: rgba(20, 83, 45, 0.9);
+}
+
+/* Theme backgrounds */
+body {
+  background-color: #F1F5F7;
+}
+
+.dark body {
+  background-color: #0f172a;
+}
+
+
+/* Fix for question cards to ensure proper background */
+.question-card {
+  background: var(--card-bg);
+}
+
+.dark .question-card {
+  background: rgba(30, 41, 59, 0.7);
+}
+
+

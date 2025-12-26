@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "Quiz App API Collection",
+    "description": "Complete API collection for the Quiz App service with JWT authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8086",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "your_jwt_token_here",
+      "type": "string"
+    },
+    {
+      "key": "attemptId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "quizId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "candidateId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "questionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "questionIndex",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Quiz Attempts",
+      "item": [
+        {
+          "name": "Start Quiz Attempt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uniqueLink\": \"your_unique_link_here\",\n  \"candidateId\": {{candidateId}},\n  \"sessionId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "start"]
+            }
+          }
+        },
+        {
+          "name": "Get Quiz Questions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/questions?candidateId={{candidateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "questions"],
+              "query": [
+                {
+                  "key": "candidateId",
+                  "value": "{{candidateId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Specific Question",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/question/{{questionIndex}}?candidateId={{candidateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "question", "{{questionIndex}}"],
+              "query": [
+                {
+                  "key": "candidateId",
+                  "value": "{{candidateId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": {{candidateId}},\n  \"questionId\": {{questionId}},\n  \"selectedOptionId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/answer",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "answer"]
+            }
+          }
+        },
+        {
+          "name": "Submit Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": {{candidateId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Auto Submit Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/auto-submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "auto-submit"]
+            }
+          }
+        },
+        {
+          "name": "Get Attempt Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/quiz-attempt/{{attemptId}}/status?candidateId={{candidateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "quiz-attempt", "{{attemptId}}", "status"],
+              "query": [
+                {
+                  "key": "candidateId",
+                  "value": "{{candidateId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Quiz Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics/quiz/{{quizId}}/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analytics", "quiz", "{{quizId}}", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Get Candidate Performance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics/candidate/{{candidateId}}/performance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analytics", "candidate", "{{candidateId}}", "performance"]
+            }
+          }
+        },
+        {
+          "name": "Get Question Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics/question/{{questionId}}/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analytics", "question", "{{questionId}}", "stats"]
+            }
+          }
+        },
+        {
+          "name": "Get Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics/dashboard/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analytics", "dashboard", "overview"]
+            }
+          }
+        },
+        {
+          "name": "Get Latest Test Records",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/analytics/latest-test-records",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analytics", "latest-test-records"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1421 @@
+{
+	"info": {
+		"name": "Complete Authentication & Question Bank API Testing",
+		"description": "Comprehensive Postman collection for testing the complete authentication and question bank service APIs. Includes complete user flows from super admin creation to question bank management.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_postman_id": "auth-question-bank-complete-test"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081",
+			"type": "string"
+		},
+		{
+			"key": "superAdminEmail",
+			"value": "superadmin@quizapp.com",
+			"type": "string"
+		},
+		{
+			"key": "superAdminPassword",
+			"value": "SuperAdmin123!",
+			"type": "string"
+		},
+		{
+			"key": "adminEmail",
+			"value": "admin@quizapp.com",
+			"type": "string"
+		},
+		{
+			"key": "adminPassword",
+			"value": "AdminPass123!",
+			"type": "string"
+		},
+		{
+			"key": "candidateEmail",
+			"value": "candidate@quizapp.com",
+			"type": "string"
+		},
+		{
+			"key": "magicToken",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{superAdminToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// This script runs before each request",
+					"// Set the base URL if not already set",
+					"if (!pm.collectionVariables.get('baseUrl')) {",
+					"    pm.collectionVariables.set('baseUrl', 'http://localhost:8081');",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication Flow",
+			"item": [
+				{
+					"name": "1.1 Create Super Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "{{superAdminEmail}}",
+								"password": "{{superAdminPassword}}",
+								"fullName": "Super Administrator",
+								"role": "SUPERADMIN"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/super-admin/create-user",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super-admin",
+								"create-user"
+							]
+						},
+						"description": "Create the first super admin user. This is the only endpoint that doesn't require authentication."
+					}
+				},
+				{
+					"name": "1.2 Super Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('superAdminToken', response.token);",
+									"    console.log('Super Admin Token saved:', response.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "{{superAdminEmail}}",
+								"password": "{{superAdminPassword}}",
+								"deviceInfo": "Postman Testing Device",
+								"ipAddress": "127.0.0.1"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "1.3 Invite Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "{{adminEmail}}",
+								"fullName": "Admin User"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/super-admin/invite-admin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super-admin",
+								"invite-admin"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"if (pm.response.code === 200) {",
+										"    const response = pm.response.json();",
+										"    pm.collectionVariables.set('magicToken', response.magicLink);",
+										"    console.log('Magic Link Token saved:', response.magicLink);",
+										"}"
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "1.4 Validate Magic Link (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/validate/{{magicToken}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"magic-link",
+								"validate",
+								"{{magicToken}}"
+							]
+						},
+						"description": "Public endpoint to validate magic link token. No authentication required."
+					}
+				},
+				{
+					"name": "1.5 Activate Admin Account (Public)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('adminToken', response.token);",
+									"    console.log('Admin Token saved:', response.token);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"token": "{{magicToken}}",
+								"password": "{{adminPassword}}"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/activate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"magic-link",
+								"activate"
+							]
+						},
+						"description": "Public endpoint to activate admin account using magic link. No authentication required."
+					}
+				},
+				{
+					"name": "1.6 Admin Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "{{adminEmail}}",
+								"password": "{{adminPassword}}",
+								"deviceInfo": "Postman Admin Testing",
+								"ipAddress": "127.0.0.1"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "1.7 Send Admin Password Reset Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"adminEmail": "{{adminEmail}}"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/super-admin/send-admin-forgot-link",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super-admin",
+								"send-admin-forgot-link"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"if (pm.response.code === 200) {",
+										"    const response = pm.response.json();",
+										"    pm.collectionVariables.set('resetMagicToken', response.magicToken);",
+										"    console.log('Reset Magic Token saved:', response.magicToken);",
+										"}"
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "1.8 Reset Admin Password (Public)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"token": "{{resetMagicToken}}",
+								"newPassword": "NewAdminPass123!"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/reset-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"magic-link",
+								"reset-password"
+							]
+						},
+						"description": "Public endpoint to reset admin password using magic link. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Candidate Management",
+			"item": [
+				{
+					"name": "2.1 Create Candidate (No Magic Link)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "email",
+									"value": "{{candidateEmail}}"
+								},
+								{
+									"key": "fullName",
+									"value": "Test Candidate"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/candidates/create",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates",
+								"create"
+							]
+						},
+						"description": "Create candidate without magic link generation (per user requirement)."
+					}
+				},
+				{
+					"name": "2.2 Create Multiple Candidates",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"candidates": [
+									{
+										"email": "candidate1@quizapp.com",
+										"name": "Candidate One"
+									},
+									{
+										"email": "candidate2@quizapp.com",
+										"name": "Candidate Two"
+									}
+								]
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/candidates/batch-create",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates",
+								"batch-create"
+							]
+						}
+					}
+				},
+				{
+					"name": "2.3 Get All Candidates",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/candidates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates"
+							]
+						}
+					}
+				},
+				{
+					"name": "2.4 Get Candidate User Info (Inter-Service)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/candidates/1/user",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates",
+								"1",
+								"user"
+							]
+						},
+						"description": "Public endpoint for inter-service communication."
+					}
+				},
+				{
+					"name": "2.5 Delete Candidate",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/candidates/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates",
+								"1"
+							]
+						}
+					}
+				},
+				{
+					"name": "2.6 Restore Candidate",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/candidates/1/restore",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"candidates",
+								"1",
+								"restore"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Question Bank Management",
+			"item": [
+				{
+					"name": "3.1 Category Management",
+					"item": [
+						{
+							"name": "3.1.1 Get All Categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.1.2 Create Category",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"categoryName": "Mathematics",
+										"description": "Mathematical questions and problems"
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.1.3 Get Category by ID",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.1.4 Update Category",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"categoryName": "Advanced Mathematics",
+										"description": "Advanced mathematical questions and problems"
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.1.5 Soft Delete Category",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.1.6 Restore Category",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/categories/1/restore",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"categories",
+										"1",
+										"restore"
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "3.2 Difficulty Management",
+					"item": [
+						{
+							"name": "3.2.1 Get All Difficulties",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/difficulties",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"difficulties"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.2.2 Create Difficulty",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"levelName": "Expert",
+										"description": "Expert level difficulty"
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/difficulties",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"difficulties"
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "3.3 Question Type Management",
+					"item": [
+						{
+							"name": "3.3.1 Get All Question Types",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/question-types",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"question-types"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.3.2 Create Question Type",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"typeName": "Multiple Choice Single Answer",
+										"description": "Multiple choice questions with single correct answer"
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/question-types",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"question-types"
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "3.4 Question Management",
+					"item": [
+						{
+							"name": "3.4.1 Get All Questions",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/questions",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.4.2 Create Question",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"questionText": "What is 2 + 2?",
+										"questionType": {
+											"id": 1
+										},
+										"category": {
+											"id": 1
+										},
+										"difficulty": {
+											"id": 1
+										},
+										"marks": 1,
+										"isActive": true
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/questions",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.4.3 Get Question by ID",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/questions/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.4.4 Update Question",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"questionText": "What is 3 + 3?",
+										"questionType": {
+											"id": 1
+										},
+										"category": {
+											"id": 1
+										},
+										"difficulty": {
+											"id": 2
+										},
+										"marks": 2,
+										"isActive": true
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/questions/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.4.5 Soft Delete Question",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/questions/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.4.6 Restore Question",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/questions/1/restore",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"questions",
+										"1",
+										"restore"
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "3.5 Option Management",
+					"item": [
+						{
+							"name": "3.5.1 Get Options by Question ID",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.5.2 Create Option for Question",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"optionText": "4",
+										"isCorrect": true,
+										"isActive": true
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.5.3 Update Option",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": {
+										"optionText": "Four",
+										"isCorrect": true,
+										"isActive": true
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.5.4 Validate Option (Inter-Service)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1/validate",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1",
+										"validate"
+									]
+								},
+								"description": "Public endpoint for inter-service communication."
+							}
+						},
+						{
+							"name": "3.5.5 Soft Delete Option",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1"
+									]
+								}
+							}
+						},
+						{
+							"name": "3.5.6 Restore Option",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/options/1/restore",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"options",
+										"1",
+										"restore"
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "3.6 Get Question Options (Inter-Service)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/questions/1/options",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"questions",
+								"1",
+								"options"
+							]
+						},
+						"description": "Public endpoint for inter-service communication to get question options."
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Inter-Service Communication",
+			"item": [
+				{
+					"name": "4.1 User Validation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/validate?userId=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"validate"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Public endpoint for inter-service user validation."
+					}
+				},
+				{
+					"name": "4.2 Get User Basic Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/1/basic",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"1",
+								"basic"
+							]
+						},
+						"description": "Public endpoint for inter-service basic user info retrieval."
+					}
+				},
+				{
+					"name": "4.3 Get User Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/1/email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"1",
+								"email"
+							]
+						},
+						"description": "Public endpoint for inter-service user email retrieval."
+					}
+				},
+				{
+					"name": "4.4 Check User Active Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/1/active",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"1",
+								"active"
+							]
+						},
+						"description": "Public endpoint for inter-service user active status check."
+					}
+				},
+				{
+					"name": "4.5 Get User Role",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/1/role",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"1",
+								"role"
+							]
+						},
+						"description": "Public endpoint for inter-service user role retrieval."
+					}
+				},
+				{
+					"name": "4.6 Batch User Validation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/validate-batch?userIds=1,2,3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"validate-batch"
+							],
+							"query": [
+								{
+									"key": "userIds",
+									"value": "1,2,3"
+								}
+							]
+						},
+						"description": "Public endpoint for inter-service batch user validation."
+					}
+				},
+				{
+					"name": "4.7 Batch Questions by IDs",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": [
+								1,
+								2,
+								3
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/questions/batch",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"questions",
+								"batch"
+							]
+						},
+						"description": "Public endpoint for inter-service batch questions retrieval."
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Admin Management (Super Admin Only)",
+			"item": [
+				{
+					"name": "5.1 Delete Admin",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/super-admin/delete-admin/2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super-admin",
+								"delete-admin",
+								"2"
+							]
+						}
+					}
+				},
+				{
+					"name": "5.2 Restore Admin",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{superAdminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/super-admin/restore-admin/2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"super-admin",
+								"restore-admin",
+								"2"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}

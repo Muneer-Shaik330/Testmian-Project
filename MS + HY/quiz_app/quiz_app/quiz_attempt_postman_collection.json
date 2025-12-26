@@ -1,0 +1,847 @@
+{
+	"info": {
+		"_postman_id": "quiz-attempt-service-api-collection",
+		"name": "Quiz Attempt and Violation Service API",
+		"description": "Complete API collection for testing the Quiz Attempt and Violation microservice",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Quiz Attempt Management",
+			"item": [
+				{
+					"name": "Start Quiz Attempt",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/start/:assignmentId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"start",
+								":assignmentId"
+							],
+							"variable": [
+								{
+									"key": "assignmentId",
+									"value": "1"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"candidateId\": 1\n}"
+						},
+						"description": "Start a new quiz attempt for the given assignment"
+					}
+				},
+				{
+					"name": "Submit Answer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/answer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"answer"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attemptId\": 123456789,\n  \"questionId\": 1,\n  \"selectedOptionId\": 3\n}"
+						},
+						"description": "Submit an answer to a specific question in a quiz attempt"
+					}
+				},
+				{
+					"name": "Submit Quiz Attempt",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/submit/:attemptId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"submit",
+								":attemptId"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Submit the entire quiz attempt and calculate final score"
+					}
+				},
+				{
+					"name": "Get Attempt Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/:attemptId/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								":attemptId",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get the current status of a quiz attempt"
+					}
+				},
+				{
+					"name": "Get Question History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/:attemptId/questions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								":attemptId",
+								"questions"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get the question and answer history for a quiz attempt"
+					}
+				},
+				{
+					"name": "Get Timer Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/:attemptId/timer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								":attemptId",
+								"timer"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get timer information for a quiz attempt"
+					}
+				}
+			]
+		},
+		{
+			"name": "Timer Management",
+			"item": [
+				{
+					"name": "Get Remaining Time",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-timer/:attemptId/remaining",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-timer",
+								":attemptId",
+								"remaining"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get the remaining time for a quiz attempt in minutes"
+					}
+				},
+				{
+					"name": "Get Timer Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-timer/:attemptId/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-timer",
+								":attemptId",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get the detailed timer status for a quiz attempt"
+					}
+				},
+				{
+					"name": "Check Timer Timeout",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-timer/:attemptId/has-timed-out",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-timer",
+								":attemptId",
+								"has-timed-out"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Check if the quiz attempt has timed out"
+					}
+				}
+			]
+		},
+		{
+			"name": "Monitoring & Violation",
+			"item": [
+				{
+					"name": "Record Violation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-monitoring/violation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-monitoring",
+								"violation"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attemptId\": 123456789,\n  \"candidateId\": 1,\n  \"violationKey\": \"TAB_SWITCH\",\n  \"description\": \"Tab switching detected\",\n  \"ipAddress\": \"192.168.1.100\",\n  \"deviceInfo\": \"Chrome Browser\"\n}"
+						},
+						"description": "Record a violation for a quiz attempt"
+					}
+				},
+				{
+					"name": "Get Violations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-monitoring/violations/:attemptId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-monitoring",
+								"violations",
+								":attemptId"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get all violations for a specific quiz attempt"
+					}
+				},
+				{
+					"name": "Get Monitoring Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-monitoring/status/:attemptId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-monitoring",
+								"status",
+								":attemptId"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get the current monitoring status for a quiz attempt"
+					}
+				}
+			]
+		},
+		{
+			"name": "Score Management",
+			"item": [
+				{
+					"name": "Get Scores by Attempt",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/attempt/:attemptId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"attempt",
+								":attemptId"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get scores for a specific quiz attempt"
+					}
+				},
+				{
+					"name": "Get Scores by Candidate",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/candidate/:candidateId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"candidate",
+								":candidateId"
+							],
+							"variable": [
+								{
+									"key": "candidateId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Get all scores for a specific candidate"
+					}
+				},
+				{
+					"name": "Get Scores by Quiz",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/quiz/:quizId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"quiz",
+								":quizId"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Get all scores for a specific quiz"
+					}
+				},
+				{
+					"name": "Get Score Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/attempt/:attemptId/summary",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"attempt",
+								":attemptId",
+								"summary"
+							],
+							"variable": [
+								{
+									"key": "attemptId",
+									"value": "123456789"
+								}
+							]
+						},
+						"description": "Get a summary of scores for a specific quiz attempt"
+					}
+				},
+				{
+					"name": "Get Quiz Leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/leaderboard/quiz/:quizId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"leaderboard",
+								"quiz",
+								":quizId"
+							],
+							"variable": [
+								{
+									"key": "quizId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Get the leaderboard for a specific quiz"
+					}
+				},
+				{
+					"name": "Get Candidate Leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/leaderboard/candidate/:candidateId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"leaderboard",
+								"candidate",
+								":candidateId"
+							],
+							"variable": [
+								{
+									"key": "candidateId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Get the leaderboard for a specific candidate"
+					}
+				}
+			]
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Dashboard Overview",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/dashboard-overview",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"dashboard-overview"
+							]
+						},
+						"description": "Get the overview dashboard analytics"
+					}
+				},
+				{
+					"name": "Get Latest Records",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/latest-records",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"latest-records"
+							]
+						},
+						"description": "Get the latest quiz attempts and violations"
+					}
+				},
+				{
+					"name": "Get Violation Analytics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/violation-analytics",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"violation-analytics"
+							]
+						},
+						"description": "Get violation analytics and statistics"
+					}
+				},
+				{
+					"name": "Get Score Analytics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/score-analytics",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"score-analytics"
+							]
+						},
+						"description": "Get score analytics and statistics"
+					}
+				},
+				{
+					"name": "Get Candidate Analytics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/candidate/:candidateId/analytics",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"candidate",
+								":candidateId",
+								"analytics"
+							],
+							"variable": [
+								{
+									"key": "candidateId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Get analytics for a specific candidate"
+					}
+				}
+			]
+		},
+		{
+			"name": "Complete Quiz Flow Test",
+			"item": [
+				{
+					"name": "1. Start Quiz Flow",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/start/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"start",
+								"1"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"candidateId\": 1\n}"
+						},
+						"description": "Step 1: Start a new quiz attempt to begin the complete flow test"
+					}
+				},
+				{
+					"name": "2. Submit Answers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Extract attemptId for subsequent requests",
+									"if (pm.response.to.have.status(200)) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('attemptId', response.attemptId);",
+									"    console.log('Attempt started with ID:', response.attemptId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/answer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"answer"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attemptId\": {{attemptId}},\n  \"questionId\": 1,\n  \"selectedOptionId\": 3\n}"
+						},
+						"description": "Step 2: Submit an answer (this will use the attemptId from step 1)"
+					}
+				},
+				{
+					"name": "3. Get Timer Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-timer/{{attemptId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-timer",
+								"{{attemptId}}",
+								"status"
+							]
+						},
+						"description": "Step 3: Check the timer status"
+					}
+				},
+				{
+					"name": "4. Record Violation (Test)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-monitoring/violation",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-monitoring",
+								"violation"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"attemptId\": {{attemptId}},\n  \"candidateId\": 1,\n  \"violationKey\": \"TAB_SWITCH\",\n  \"description\": \"Test violation for flow\",\n  \"ipAddress\": \"192.168.1.100\",\n  \"deviceInfo\": \"Chrome Browser\"\n}"
+						},
+						"description": "Step 4: Record a test violation"
+					}
+				},
+				{
+					"name": "5. Submit Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quiz-attempt/submit/{{attemptId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quiz-attempt",
+								"submit",
+								"{{attemptId}}"
+							]
+						},
+						"description": "Step 5: Submit the quiz attempt to complete the flow"
+					}
+				},
+				{
+					"name": "6. Get Final Score",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/scores/attempt/{{attemptId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"scores",
+								"attempt",
+								"{{attemptId}}"
+							]
+						},
+						"description": "Step 6: Get the final score"
+					}
+				},
+				{
+					"name": "7. Get Dashboard Analytics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/analytics/dashboard-overview",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"analytics",
+								"dashboard-overview"
+							]
+						},
+						"description": "Step 7: Check analytics to see the complete flow"
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set base URL if not already set",
+					"if (!pm.collectionVariables.get('baseUrl')) {",
+					"    pm.collectionVariables.set('baseUrl', 'http://localhost:8085'); // Default port for quiz attempt service",
+					"}",
+					"// Set default attemptId for testing",
+					"if (!pm.collectionVariables.get('attemptId')) {",
+					"    pm.collectionVariables.set('attemptId', '123456789');",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8085",
+			"description": "Base URL for the Quiz Attempt and Violation service"
+		},
+		{
+			"key": "attemptId",
+			"value": "123456789",
+			"description": "Quiz attempt ID for testing"
+		}
+	]
+}

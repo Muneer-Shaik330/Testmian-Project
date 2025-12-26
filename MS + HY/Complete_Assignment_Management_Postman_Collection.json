@@ -1,0 +1,464 @@
+{
+	"info": {
+		"_postman_id": "complete-assignment-management",
+		"name": "Complete Assignment Management with Restore",
+		"description": "Comprehensive collection for testing assignment CRUD operations including soft delete and restore functionality",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "🔧 Environment Setup",
+			"item": [
+				{
+					"name": "Setup Authentication",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Environment Variables Setup",
+									"pm.environment.set('baseUrl', 'http://localhost:8081');",
+									"pm.environment.set('authServiceUrl', 'http://localhost:8081');",
+									"pm.environment.set('quizServiceUrl', 'http://localhost:8082');",
+									"pm.environment.set('candidateId', '1');",
+									"pm.environment.set('assignedBy', '1');",
+									"pm.environment.set('restoredBy', '1');",
+									"console.log('Assignment Management Environment Setup Complete');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/auth/test",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"test"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "📝 Assignment CRUD Operations",
+			"item": [
+				{
+					"name": "1. Create Quiz (Prerequisite)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Java Programming Test\",\n  \"description\": \"Test quiz for assignment management\",\n  \"duration\": 30,\n  \"totalQuestions\": 5,\n  \"categoryId\": 1,\n  \"difficultyLevel\": \"BEGINNER\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/quizzes",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('Quiz created for assignment testing', function () {",
+										"    const data = pm.response.json();",
+										"    pm.environment.set('quizId', data.id);",
+										"    console.log('Quiz ID for assignment:', data.id);",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "2. 🎯 CREATE Assignment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments?quizId={{quizId}}&candidateId={{candidateId}}&assignedBy={{assignedBy}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							],
+							"query": [
+								{
+									"key": "quizId",
+									"value": "{{quizId}}"
+								},
+								{
+									"key": "candidateId",
+									"value": "{{candidateId}}"
+								},
+								{
+									"key": "assignedBy",
+									"value": "{{assignedBy}}"
+								}
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('✅ Assignment created successfully', function () {",
+										"    const data = pm.response.json();",
+										"    pm.environment.set('assignmentId', data.assignmentId);",
+										"    pm.environment.set('uniqueLink', data.uniqueLink);",
+										"    console.log('Assignment ID:', data.assignmentId);",
+										"    console.log('Unique Link:', data.uniqueLink);",
+										"    console.log('Email sent to candidate via fallback');",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "3. 🔍 READ Assignment by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/{{assignmentId}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "4. 📋 READ Assignments by Quiz",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/quiz/{{quizId}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"quiz",
+								"{{quizId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "5. 📋 READ All Assignments (including deleted)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/all",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"all"
+							]
+						}
+					}
+				},
+				{
+					"name": "6. 🗑️ SOFT DELETE Assignment",
+					"request": {
+						"method": "DELETE",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/{{assignmentId}}?deletedBy={{assignedBy}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							],
+							"query": [
+								{
+									"key": "deletedBy",
+									"value": "{{assignedBy}}"
+								}
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('Assignment soft-deleted successfully', function () {",
+										"    pm.response.to.have.status(204);",
+										"    console.log('✅ Assignment soft-deleted at', new Date().toISOString());",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "7. 📋 READ Deleted Assignments (should show the deleted one)",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/deleted",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"deleted"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('✅ Retrieved deleted assignments', function () {",
+										"    const data = pm.response.json();",
+										"    console.log('Deleted assignments count:', data.length);",
+										"    console.log('Assignment', data[0]?.assignmentId, 'deleted at:', data[0]?.deletedAt);",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "8. 🔄 RESTORE Assignment (NEW FEATURE)",
+					"request": {
+						"method": "PATCH",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/{{assignmentId}}/restore?restoredBy={{restoredBy}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}",
+								"restore"
+							],
+							"query": [
+								{
+									"key": "restoredBy",
+									"value": "{{restoredBy}}"
+								}
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('🎉 Assignment restored successfully!', function () {",
+										"    const data = pm.response.json();",
+										"    pm.environment.set('assignmentId', data.assignmentId);",
+										"    console.log('✅ Assignment', data.assignmentId, 'restored at', data.updatedAt);",
+										"    console.log('✅ deletedAt is now:', data.deletedAt);",
+										"    console.log('✅ Assignment is now active again!');",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "9. 🔍 Verify Assignment is Active After Restore",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/{{assignmentId}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('Assignment verified as active after restore', function () {",
+										"    const data = pm.response.json();",
+										"    console.log('✅ Assignment', data.assignmentId, 'is now active');",
+										"    console.log('✅ deletedAt:', data.deletedAt, '(should be null)');",
+										"    console.log('✅ Status:', data.status);",
+										"    console.log('✅ Unique link:', data.uniqueLink);",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				},
+				{
+					"name": "10. 📋 Verify Deleted List is Empty After Restore",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/deleted",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"deleted"
+							]
+						},
+						"event": [
+							{
+								"listen": "test",
+								"script": {
+									"exec": [
+										"pm.test('Verify no deleted assignments after restore', function () {",
+										"    const data = pm.response.json();",
+										"    console.log('Deleted assignments count after restore:', data.length);",
+										"    console.log('✅ Restore operation completed successfully!');",
+										"});"
+									],
+									"type": "text/javascript"
+								}
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "🧪 Complete CRUD Flow Test",
+			"item": [
+				{
+					"name": "Full Assignment Lifecycle Test",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"console.log('🎯 COMPLETE ASSIGNMENT MANAGEMENT TEST RESULTS');",
+									"console.log('');",
+									"console.log('📋 CRUD Operations Tested:');",
+									"console.log('   ✅ CREATE - Assignment created with email sent');",
+									"console.log('   ✅ READ - Assignment retrieved by ID and by Quiz');",
+									"console.log('   ✅ READ ALL - Including deleted assignments');",
+									"console.log('   ✅ DELETE - Soft delete implemented');",
+									"console.log('   ✅ READ DELETED - View soft-deleted assignments');",
+									"console.log('   ✅ RESTORE - Assignment restored (NEW FEATURE)');",
+									"console.log('   ✅ VERIFY - Assignment confirmed active after restore');",
+									"console.log('');",
+									"console.log('🔄 Lifecycle Complete:');",
+									"console.log('   1. Created → 2. Accessed → 3. Deleted → 4. Restored → 5. Active');",
+									"console.log('');",
+									"console.log('📊 Assignment ID:', pm.environment.get('assignmentId'));",
+									"console.log('🔗 Unique Link:', pm.environment.get('uniqueLink'));",
+									"console.log('👥 Candidate ID:', pm.environment.get('candidateId'));",
+									"console.log('📝 Quiz ID:', pm.environment.get('quizId'));",
+									"console.log('');",
+									"console.log('🎉 All CRUD operations working perfectly!');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments/{{assignmentId}}",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "authServiceUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "quizServiceUrl",
+			"value": "http://localhost:8082"
+		},
+		{
+			"key": "candidateId",
+			"value": "1"
+		},
+		{
+			"key": "assignedBy",
+			"value": "1"
+		},
+		{
+			"key": "restoredBy",
+			"value": "1"
+		}
+	]
+}

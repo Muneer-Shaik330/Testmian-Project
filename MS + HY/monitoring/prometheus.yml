@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  - job_name: 'eureka-server'
+    static_configs:
+      - targets: ['eureka-server:8761']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8080']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'my-quiz-app'
+    static_configs:
+      - targets: ['my-quiz-app-service:8083']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'quiz-app-service'
+    static_configs:
+      - targets: ['quiz-app-service:8087']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'quiz-access-control'
+    static_configs:
+      - targets: ['quiz-access-control:8081']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

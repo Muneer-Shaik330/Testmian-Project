@@ -1,0 +1,219 @@
+version: '3.8'
+
+services:
+  # Eureka Server
+  eureka-server:
+    image: testmian/eureka-server:latest
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    volumes:
+      - ./my_quiz_app/3rd-2/3rd/eureka-server:/app
+    build:
+      context: ./my_quiz_app/3rd-2/3rd/eureka-server
+      dockerfile: Dockerfile
+    networks:
+      - quiz-network
+
+  # API Gateway
+  api-gateway:
+    image: testmian/api-gateway:latest
+    container_name: api-gateway
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    volumes:
+      - ./api-gateway:/app
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    networks:
+      - quiz-network
+
+  # Authentication and Question Bank Service
+  auth-question-bank-service:
+    image: testmian/auth-question-bank-service:latest
+    container_name: auth-question-bank-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - DB_HOST=auth-db
+      - DB_NAME=auth_question_bank_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+    depends_on:
+      - eureka-server
+      - auth-db
+    volumes:
+      - ./QuizAccessControl\ \(SpringBoot\)-MS:/app
+    build:
+      context: ./QuizAccessControl (SpringBoot)-MS
+      dockerfile: Dockerfile
+    networks:
+      - quiz-network
+
+  # Quiz Creation and Assignment Service
+  quiz-creation-service:
+    image: testmian/quiz-creation-service:latest
+    container_name: quiz-creation-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - DB_HOST=quiz-db
+      - DB_NAME=quiz_creation_assignment_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+      - AUTH_SERVICE_URL=http://auth-question-bank-service:8081
+    depends_on:
+      - eureka-server
+      - quiz-db
+      - auth-question-bank-service
+    volumes:
+      - ./my_quiz_app/3rd-2/3rd/quiz-service:/app
+    build:
+      context: ./my_quiz_app/3rd-2/3rd/quiz-service
+      dockerfile: Dockerfile
+    networks:
+      - quiz-network
+
+  # Quiz Attempt and Violation Service
+  quiz-attempt-service:
+    image: testmian/quiz-attempt-service:latest
+    container_name: quiz-attempt-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - DB_HOST=attempt-db
+      - DB_NAME=quiz_attempt_violation_db
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+      - AUTH_SERVICE_URL=http://auth-question-bank-service:8081
+      - QUIZ_SERVICE_URL=http://quiz-creation-service:8083
+    depends_on:
+      - eureka-server
+      - attempt-db
+      - auth-question-bank-service
+      - quiz-creation-service
+    volumes:
+      - ./quiz_app/quiz_app:/app
+    build:
+      context: ./quiz_app/quiz_app
+      dockerfile: Dockerfile
+    networks:
+      - quiz-network
+
+  # MySQL Databases
+  auth-db:
+    image: mysql:8.0
+    container_name: auth-question-bank-db
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=auth_question_bank_db
+    volumes:
+      - auth_db_data:/var/lib/mysql
+      - ./databases/auth_question_bank_schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - quiz-network
+
+  quiz-db:
+    image: mysql:8.0
+    container_name: quiz-creation-db
+    ports:
+      - "3308:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=quiz_creation_assignment_db
+    volumes:
+      - quiz_db_data:/var/lib/mysql
+      - ./databases/quiz_creation_assignment_schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - quiz-network
+
+  attempt-db:
+    image: mysql:8.0
+    container_name: quiz-attempt-db
+    ports:
+      - "3309:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=quiz_attempt_violation_db
+    volumes:
+      - attempt_db_data:/var/lib/mysql
+      - ./databases/quiz_attempt_violation_schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - quiz-network
+
+  # Redis for caching and session management
+  redis:
+    image: redis:7-alpine
+    container_name: quiz-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - quiz-network
+
+  # Kafka for event streaming
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: quiz-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - quiz-network
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: quiz-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - quiz-network
+
+  # Monitoring with Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: quiz-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - quiz-network
+
+volumes:
+  auth_db_data:
+  quiz_db_data:
+  attempt_db_data:
+  redis_data:
+
+networks:
+  quiz-network:
+    driver: bridge

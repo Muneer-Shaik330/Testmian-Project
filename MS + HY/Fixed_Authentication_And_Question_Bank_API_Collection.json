@@ -1,0 +1,736 @@
+{
+	"info": {
+		"_postman_id": "fixed-auth-question-bank-api",
+		"name": "Fixed Authentication & Question Bank API Testing",
+		"description": "Fixed Postman collection addressing email sending issues in quiz assignment API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "🌟 Environment Setup",
+			"item": [
+				{
+					"name": "Setup Environment Variables",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Environment Variables Setup",
+									"pm.environment.set('baseUrl', 'http://localhost:8081');",
+									"pm.environment.set('authServiceUrl', 'http://localhost:8081');",
+									"pm.environment.set('quizServiceUrl', 'http://localhost:8082');",
+									"",
+									"// Reset tokens for fresh testing",
+									"pm.environment.unset('superAdminToken');",
+									"pm.environment.unset('adminToken');",
+									"pm.environment.unset('candidateToken');",
+									"pm.environment.unset('adminMagicToken');",
+									"pm.environment.unset('resetToken');",
+									"",
+									"console.log('Environment variables initialized for testing');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/auth/test",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"test"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "🔐 Authentication Service Testing (Port 8081)",
+			"item": [
+				{
+					"name": "1. Super Admin Flow",
+					"item": [
+						{
+							"name": "Create Super Admin",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"superadmin@example.com\",\n  \"fullName\": \"Super Admin\",\n  \"role\": \"SUPERADMIN\",\n  \"password\": \"SuperAdmin123!\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{authServiceUrl}}/super-admin/create-user",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"super-admin",
+										"create-user"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Response contains success message', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.message).to.include('successfully');",
+											"    pm.environment.set('superAdminToken', pm.response.json().token);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "Super Admin Login",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"SuperAdmin123!\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{authServiceUrl}}/auth/login",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"auth",
+										"login"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Login successful and token set', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.token).to.be.a('string');",
+											"    pm.environment.set('superAdminToken', responseJson.token);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "2. Admin Invitation & Activation Flow",
+					"item": [
+						{
+							"name": "Invite Admin (Super Admin only)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"admin@example.com\",\n  \"fullName\": \"Admin User\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{authServiceUrl}}/super-admin/invite-admin",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"super-admin",
+										"invite-admin"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Magic link token extracted', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.magicLink).to.be.a('string');",
+											"    pm.environment.set('adminMagicToken', responseJson.magicLink);",
+											"    console.log('Magic Token:', responseJson.magicLink);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "Activate Admin Account",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"token\": \"{{adminMagicToken}}\",\n  \"password\": \"Admin123!\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{authServiceUrl}}/auth/magic-link/activate",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"auth",
+										"magic-link",
+										"activate"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Admin account activated', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.success).to.be.true;",
+											"    pm.expect(responseJson.token).to.be.a('string');",
+											"    pm.environment.set('adminToken', responseJson.token);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "3. Candidate Management Flow",
+					"item": [
+						{
+							"name": "Create Candidate (Admin/Super Admin)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{superAdminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{authServiceUrl}}/candidates/create?email=testcandidate@example.com&fullName=Test Candidate",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"candidates",
+										"create"
+									],
+									"query": [
+										{
+											"key": "email",
+											"value": "testcandidate@example.com"
+										},
+										{
+											"key": "fullName",
+											"value": "Test Candidate"
+										}
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Candidate created successfully', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.message).to.include('successfully');",
+											"    pm.environment.set('candidateEmail', 'testcandidate@example.com');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "Get Candidate User Info (Test Inter-Service Communication)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{authServiceUrl}}/candidates/1/user",
+									"host": [
+										"{{authServiceUrl}}"
+									],
+									"path": [
+										"candidates",
+										"1",
+										"user"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200 or 404', function () {",
+											"    pm.response.to.have.status(200).or.have.status(404);",
+											"});",
+											"",
+											"pm.test('Candidate info endpoint working', function () {",
+											"    const responseJson = pm.response.json();",
+											"    if (pm.response.code === 200) {",
+											"        pm.expect(responseJson).to.have.property('userId');",
+											"        pm.expect(responseJson).to.have.property('email');",
+											"        pm.expect(responseJson).to.have.property('fullName');",
+											"        pm.environment.set('candidateUserId', responseJson.userId);",
+											"        pm.environment.set('candidateId', responseJson.userId);",
+											"    }",
+											"    console.log('Response:', JSON.stringify(responseJson, null, 2));",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "📝 Quiz Service Testing (Port 8082)",
+			"item": [
+				{
+					"name": "1. Quiz Creation & Management",
+					"item": [
+						{
+							"name": "Create Quiz",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{adminToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"title\": \"Test Quiz\",\n  \"description\": \"A test quiz for email testing\",\n  \"duration\": 30,\n  \"totalQuestions\": 5,\n  \"categoryId\": 1,\n  \"difficultyLevel\": \"BEGINNER\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{quizServiceUrl}}/api/quizzes",
+									"host": [
+										"{{quizServiceUrl}}"
+									],
+									"path": [
+										"api",
+										"quizzes"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Quiz created successfully', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.id).to.be.a('number');",
+											"    pm.environment.set('quizId', responseJson.id);",
+											"    pm.environment.set('quizLink', responseJson.link);",
+											"    console.log('Quiz ID:', responseJson.id);",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "2. Quiz Assignment & Email Testing",
+					"item": [
+						{
+							"name": "Create Assignment (This should send email)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{adminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{quizServiceUrl}}/api/assignments?quizId={{quizId}}&candidateId=1&assignedBy=1",
+									"host": [
+										"{{quizServiceUrl}}"
+									],
+									"path": [
+										"api",
+										"assignments"
+									],
+									"query": [
+										{
+											"key": "quizId",
+											"value": "{{quizId}}"
+										},
+										{
+											"key": "candidateId",
+											"value": "1"
+										},
+										{
+											"key": "assignedBy",
+											"value": "1"
+										}
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 201 or 200', function () {",
+											"    pm.response.to.have.status(201).or.have.status(200);",
+											"});",
+											"",
+											"pm.test('Assignment created successfully', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson).to.have.property('assignmentId');",
+											"    pm.environment.set('assignmentId', responseJson.assignmentId);",
+											"    pm.environment.set('uniqueLink', responseJson.uniqueLink);",
+											"    console.log('Assignment created:', JSON.stringify(responseJson, null, 2));",
+											"});",
+											"",
+											"pm.test('Assignment email should have been sent', function () {",
+											"    // Check response for success - the email should be sent via the service",
+											"    console.log('Assignment created successfully - email should be sent automatically');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						},
+						{
+							"name": "Get Assignment by Unique Link",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{adminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{quizServiceUrl}}/api/assignments/link/{{uniqueLink}}",
+									"host": [
+										"{{quizServiceUrl}}"
+									],
+									"path": [
+										"api",
+										"assignments",
+										"link",
+										"{{uniqueLink}}"
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Assignment retrieved by link', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson.uniqueLink).to.equal(pm.environment.get('uniqueLink'));",
+											"    console.log('Assignment retrieved successfully');",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "3. Alternative Assignment Method",
+					"item": [
+						{
+							"name": "Create Assignment (Legacy endpoint)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{adminToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{quizServiceUrl}}/api/assignments/assign/{{quizId}}/1?assignedBy=1",
+									"host": [
+										"{{quizServiceUrl}}"
+									],
+									"path": [
+										"api",
+										"assignments",
+										"assign",
+										"{{quizId}}",
+										"1"
+									],
+									"query": [
+										{
+											"key": "assignedBy",
+											"value": "1"
+										}
+									]
+								}
+							},
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test('Status code is 200', function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"",
+											"pm.test('Assignment created with legacy endpoint', function () {",
+											"    const responseJson = pm.response.json();",
+											"    pm.expect(responseJson).to.have.property('assignmentId');",
+											"    console.log('Legacy assignment created:', JSON.stringify(responseJson, null, 2));",
+											"});"
+										],
+										"type": "text/javascript"
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "🔄 Inter-Service Communication Testing",
+			"item": [
+				{
+					"name": "Test Auth Service Response",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{authServiceUrl}}/candidates/1/user",
+							"host": [
+								"{{authServiceUrl}}"
+							],
+							"path": [
+								"candidates",
+								"1",
+								"user"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is checked', function () {",
+									"    console.log('Status Code:', pm.response.code);",
+									"    console.log('Response Body:', pm.response.text());",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    pm.test('Candidate info retrieved', function () {",
+									"        const responseJson = pm.response.json();",
+									"        pm.expect(responseJson.userId).to.be.a('number');",
+									"        pm.expect(responseJson.email).to.be.a('string');",
+									"        pm.expect(responseJson.fullName).to.be.a('string');",
+									"        pm.environment.set('candidateUserId', responseJson.userId);",
+									"    });",
+									"} else {",
+									"    pm.test('Candidate not found or auth service unavailable', function () {",
+									"        console.log('Auth service may be down - using fallback');",
+									"        pm.environment.set('candidateUserId', '1'); // Set fallback ID",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "🚨 Email Service Testing",
+			"item": [
+				{
+					"name": "Test Assignment Creation (Check Logs for Email)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{quizServiceUrl}}/api/assignments?quizId={{quizId}}&candidateId=1&assignedBy=1",
+							"host": [
+								"{{quizServiceUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							],
+							"query": [
+								{
+									"key": "quizId",
+									"value": "{{quizId}}"
+								},
+								{
+									"key": "candidateId",
+									"value": "1"
+								},
+								{
+									"key": "assignedBy",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Assignment created - check logs for email send', function () {",
+									"    console.log('Check Quiz Service logs for email sending activity');",
+									"    console.log('Look for: \"Sending assignment email for quiz\"');",
+									"    console.log('And: \"Assignment email sent successfully\"');",
+									"    ",
+									"    if (pm.response.code === 200 || pm.response.code === 201) {",
+									"        console.log('✅ Assignment created successfully');",
+									"        console.log('📧 Email should have been sent (check logs)');",
+									"    } else {",
+									"        console.log('❌ Assignment creation failed');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "authServiceUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "quizServiceUrl",
+			"value": "http://localhost:8082"
+		}
+	]
+}

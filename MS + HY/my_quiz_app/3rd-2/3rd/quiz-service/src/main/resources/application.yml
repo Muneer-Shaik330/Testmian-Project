@@ -1,0 +1,83 @@
+server: 
+  port: 8083
+
+spring:
+  application:
+    name: QUIZ-SERVICE
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/quiz_service_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: root
+    password: Muneer@123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: quiz-service-group
+      auto-offset-reset: latest       # ✅ updated as you asked
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: hy99101399@gmail.com
+    password: rlyenoklvtxbffzc
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+          ssl:
+            trust: "*"
+
+logging:
+  level:
+    com.example.quiz: DEBUG
+    org.springframework.security: DEBUG
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+cloud:
+  discovery:
+    enabled: true
+
+# JWT Configuration
+jwt:
+  secret: mySuperSecureJWTKey2025ForMicroservicesDevelopmentAndTesting123456789
+  expiration: 86400000  # 1 day in milliseconds
+
+quiz:
+  service:
+    auth:
+      url: http://localhost:8081
+    base-url: http://QUIZ-SERVICE
+
+# Frontend URL Configuration
+app:
+  frontend:
+    url: http://localhost:5173

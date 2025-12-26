@@ -1,0 +1,397 @@
+{
+	"info": {
+		"name": "Quiz Service Complete API Collection",
+		"description": "Complete API collection for Quiz Creation & Assignment Service with proper request bodies",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8082",
+			"type": "string"
+		},
+		{
+			"key": "adminToken",
+			"value": "YOUR_JWT_TOKEN_HERE",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Quiz Management",
+			"item": [
+				{
+					"name": "Create Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Java Programming Quiz\",\n    \"description\": \"A comprehensive quiz on Java programming fundamentals\",\n    \"durationMinutes\": 60,\n    \"difficultyId\": 2,\n    \"isActive\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes"]
+						}
+					}
+				},
+				{
+					"name": "Update Quiz",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quizId\": 1,\n    \"title\": \"Updated Java Programming Quiz\",\n    \"description\": \"Updated comprehensive quiz on Java programming fundamentals\",\n    \"durationMinutes\": 90,\n    \"difficultyId\": 3,\n    \"isActive\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1"]
+						}
+					}
+				},
+				{
+					"name": "Add Question to Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quizId\": 1,\n    \"questionId\": 1,\n    \"marks\": 10.0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1/questions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1", "questions"]
+						}
+					}
+				},
+				{
+					"name": "Update Quiz Question",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": 1,\n    \"quizId\": 1,\n    \"questionId\": 1,\n    \"marks\": 15.0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1/questions/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1", "questions", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Assignment Management",
+			"item": [
+				{
+					"name": "Create Assignment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "quizId",
+									"value": "1"
+								},
+								{
+									"key": "candidateId",
+									"value": "1"
+								},
+								{
+									"key": "assignedBy",
+									"value": "1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments"]
+						}
+					}
+				},
+				{
+					"name": "Update Assignment Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "statusKey",
+									"value": "ASSIGNED"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/1/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "1", "status"]
+						}
+					}
+				},
+				{
+					"name": "Delete Assignment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "deletedBy",
+									"value": "1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "1"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@quizapp.com\",\n    \"fullName\": \"Quiz User\",\n    \"role\": \"ADMIN\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Request Magic Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@quizapp.com\",\n    \"Purpose\": \"RESET_PASSWORD\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/request",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "magic-link", "request"]
+						}
+					}
+				},
+				{
+					"name": "Validate Magic Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"token\": \"your-magic-link-token-here\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/validate",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "magic-link", "validate"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Public Endpoints (No Auth)",
+			"item": [
+				{
+					"name": "Get All Quizzes",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes"]
+						}
+					}
+				},
+				{
+					"name": "Get Quiz by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Quiz Questions",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1/questions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1", "questions"]
+						}
+					}
+				},
+				{
+					"name": "Get Quiz Stats",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/1/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quizzes", "1", "stats"]
+						}
+					}
+				},
+				{
+					"name": "Get Assignment by ID",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "1"]
+						}
+					}
+				},
+				{
+					"name": "Validate Assignment",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/validate/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "validate", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Assignment Questions",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/1/questions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "1", "questions"]
+						}
+					}
+				},
+				{
+					"name": "Get Assignments by Quiz",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/quiz/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "quiz", "1"]
+						}
+					}
+				},
+				{
+					"name": "Get Assignments by Candidate",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/candidate/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "assignments", "candidate", "1"]
+						}
+					}
+				}
+			]
+		}
+	]
+}

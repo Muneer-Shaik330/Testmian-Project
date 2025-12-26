@@ -1,0 +1,877 @@
+{
+	"info": {
+		"name": "Quiz Creation & Assignment Service APIs",
+		"description": "Comprehensive Postman collection for testing Quiz Creation and Assignment Service APIs. Includes all quiz management, assignment creation, and inter-service communication endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_postman_id": "quiz-creation-assignment-service"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8082",
+			"type": "string"
+		},
+		{
+			"key": "quizId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "assignmentId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "candidateId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "questionId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "uniqueLink",
+			"value": "abc123-def456-ghi789",
+			"type": "string"
+		},
+		{
+			"key": "adminToken",
+			"value": "your-jwt-token-here",
+			"type": "string"
+		},
+		{
+			"key": "durationMinutes",
+			"value": "60",
+			"type": "string"
+		},
+		{
+			"key": "difficultyId",
+			"value": "2",
+			"type": "string"
+		},
+		{
+			"key": "marks",
+			"value": "10.0",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{adminToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "1. Quiz Management",
+			"item": [
+				{
+					"name": "1.1 Get All Quizzes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes"
+							]
+						},
+						"description": "Get all active quizzes. No authentication required."
+					}
+				},
+				{
+					"name": "1.2 Get Quiz by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}"
+							]
+						},
+						"description": "Get quiz details by ID. No authentication required."
+					}
+				},
+				{
+					"name": "1.3 Create Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"title": "Java Programming Quiz",
+								"description": "A comprehensive quiz on Java programming fundamentals",
+								"durationMinutes": 60,
+								"difficultyId": 2,
+								"isActive": true
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes"
+							]
+						},
+						"description": "Create a new quiz. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "1.4 Update Quiz",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"quizId": 1,
+								"title": "Updated Java Programming Quiz",
+								"description": "Updated comprehensive quiz on Java programming fundamentals",
+								"durationMinutes": 90,
+								"difficultyId": 3,
+								"isActive": true
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}"
+							]
+						},
+						"description": "Update quiz details. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "1.5 Delete Quiz",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}"
+							]
+						},
+						"description": "Soft delete quiz. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "1.6 Restore Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/restore",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"restore"
+							]
+						},
+						"description": "Restore soft-deleted quiz. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "1.7 Get Quiz Questions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions"
+							]
+						},
+						"description": "Get questions for a specific quiz. No authentication required."
+					}
+				},
+				{
+					"name": "1.8 Get Quiz Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"stats"
+							]
+						},
+						"description": "Get quiz statistics including total questions, marks, duration, and max warnings. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Quiz Questions Management",
+			"item": [
+				{
+					"name": "2.1 Add Question to Quiz",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"quizId": 1,
+								"questionId": 1,
+								"marks": 10.0
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions"
+							]
+						},
+						"description": "Add a question to quiz. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "2.2 Update Quiz Question",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"id": 1,
+								"quizId": 1,
+								"questionId": 1,
+								"marks": 15.0
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions/{{questionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions",
+								"{{questionId}}"
+							]
+						},
+						"description": "Update quiz question marks. Requires JWT authentication."
+					}
+				},
+				{
+					"name": "2.3 Remove Question from Quiz",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions/{{questionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions",
+								"{{questionId}}"
+							]
+						},
+						"description": "Remove question from quiz (soft delete). Requires JWT authentication."
+					}
+				},
+				{
+					"name": "2.4 Randomize Quiz Questions",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions/randomize",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions",
+								"randomize"
+							]
+						},
+						"description": "Get randomized questions for quiz. No authentication required."
+					}
+				},
+				{
+					"name": "2.5 Get Quiz Question by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions/{{questionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions",
+								"{{questionId}}"
+							]
+						},
+						"description": "Get specific quiz question by ID. No authentication required."
+					}
+				},
+				{
+					"name": "2.6 Restore Quiz Question",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/quizzes/{{quizId}}/questions/{{questionId}}/restore",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"quizzes",
+								"{{quizId}}",
+								"questions",
+								"{{questionId}}",
+								"restore"
+							]
+						},
+						"description": "Restore soft-deleted quiz question. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Quiz Assignment Management",
+			"item": [
+				{
+					"name": "3.1 Create Assignment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "quizId",
+									"value": "1"
+								},
+								{
+									"key": "candidateId",
+									"value": "1"
+								},
+								{
+									"key": "assignedBy",
+									"value": "1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"description": "Create assignment for candidate. No authentication required."
+					}
+				},
+				{
+					"name": "3.2 Get Assignments by Quiz",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/quiz/{{quizId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"quiz",
+								"{{quizId}}"
+							]
+						},
+						"description": "Get all assignments for specific quiz. No authentication required."
+					}
+				},
+				{
+					"name": "3.3 Get Assignments by Candidate",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/candidate/{{candidateId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"candidate",
+								"{{candidateId}}"
+							]
+						},
+						"description": "Get all assignments for specific candidate. No authentication required."
+					}
+				},
+				{
+					"name": "3.4 Get Assignment by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/{{assignmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							]
+						},
+						"description": "Get assignment details by ID. No authentication required."
+					}
+				},
+				{
+					"name": "3.5 Get Assignment by Unique Link",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/link/{{uniqueLink}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"link",
+								"{{uniqueLink}}"
+							]
+						},
+						"description": "Get assignment by unique link. No authentication required."
+					}
+				},
+				{
+					"name": "3.6 Update Assignment Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "statusKey",
+									"value": "ASSIGNED"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/{{assignmentId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}",
+								"status"
+							]
+						},
+						"description": "Update assignment status. No authentication required."
+					}
+				},
+				{
+					"name": "3.7 Delete Assignment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "deletedBy",
+									"value": "1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/{{assignmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}"
+							]
+						},
+						"description": "Soft delete assignment. No authentication required."
+					}
+				},
+				{
+					"name": "3.8 Legacy Assignment Endpoint",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/assign/{{quizId}}/{{candidateId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"assign",
+								"{{quizId}}",
+								"{{candidateId}}"
+							]
+						},
+						"description": "Legacy assignment endpoint for backward compatibility. No authentication required."
+					}
+				},
+				{
+					"name": "3.9 Get Quiz Assignments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/quiz/{{quizId}}/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"quiz",
+								"{{quizId}}",
+								"assignments"
+							]
+						},
+						"description": "Get all assignments for quiz. No authentication required."
+					}
+				},
+				{
+					"name": "3.10 Get My Assignments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/my/{{candidateId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"my",
+								"{{candidateId}}"
+							]
+						},
+						"description": "Get assignments for candidate. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Inter-Service Communication",
+			"item": [
+				{
+					"name": "4.1 Validate Assignment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/validate/{{assignmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"validate",
+								"{{assignmentId}}"
+							]
+						},
+						"description": "Validate assignment for inter-service communication. Returns assignment validation status. No authentication required."
+					}
+				},
+				{
+					"name": "4.2 Get Assignment Questions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments/{{assignmentId}}/questions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments",
+								"{{assignmentId}}",
+								"questions"
+							]
+						},
+						"description": "Get question IDs for assignment. For inter-service communication. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Authentication (Quiz Service)",
+			"item": [
+				{
+					"name": "5.1 Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "user@quizapp.com",
+								"fullName": "Quiz User",
+								"role": "ADMIN"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Register new user. Requires ADMIN or SUPERADMIN role."
+					}
+				},
+				{
+					"name": "5.2 Request Magic Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"email": "user@quizapp.com",
+								"Purpose": "RESET_PASSWORD"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/request",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"magic-link",
+								"request"
+							]
+						},
+						"description": "Request magic link for user. Requires ADMIN or SUPERADMIN role."
+					}
+				},
+				{
+					"name": "5.3 Validate Magic Link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": {
+								"token": "magic-link-token-here"
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/magic-link/validate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"magic-link",
+								"validate"
+							]
+						},
+						"description": "Validate magic link token and get JWT. No authentication required."
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Candidate Service",
+			"item": [
+				{
+					"name": "6.1 Get My Assignments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/candidate/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"candidate",
+								"assignments"
+							]
+						},
+						"description": "Get candidate's assignments. Currently returns empty list."
+					}
+				}
+			]
+		}
+	]
+}

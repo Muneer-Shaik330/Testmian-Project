@@ -1,0 +1,350 @@
+{
+	"info": {
+		"_postman_id": "quiz-attempt-service-corrected-urls",
+		"name": "Quiz Attempt Service - CORRECTED URLs",
+		"description": "Corrected API collection for Quiz Attempt service with proper URL paths",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Quiz Attempt Management (CORRECTED URLs)",
+			"item": [
+				{
+					"name": "START QUIZ - Test",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/start/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"start",
+								"1"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"description": "✅ CORRECTED URL - Start a new quiz attempt for assignment ID 1"
+					}
+				},
+				{
+					"name": "SUBMIT ANSWER - Test",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/answer?attemptId={{attemptId}}&questionId=1&selectedOptionId=3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"answer"
+							],
+							"query": [
+								{
+									"key": "attemptId",
+									"value": "{{attemptId}}"
+								},
+								{
+									"key": "questionId",
+									"value": "1"
+								},
+								{
+									"key": "selectedOptionId",
+									"value": "3"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"description": "✅ CORRECTED URL - Submit an answer to a specific question"
+					}
+				},
+				{
+					"name": "SUBMIT QUIZ - Test",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/submit/{{attemptId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"submit",
+								"{{attemptId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"description": "✅ CORRECTED URL - Submit the entire quiz attempt"
+					}
+				},
+				{
+					"name": "GET STATUS - Test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/{{attemptId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"{{attemptId}}",
+								"status"
+							]
+						},
+						"description": "✅ CORRECTED URL - Get the current status of a quiz attempt"
+					}
+				},
+				{
+					"name": "GET QUESTION HISTORY - Test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/{{attemptId}}/questions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"{{attemptId}}",
+								"questions"
+							]
+						},
+						"description": "✅ CORRECTED URL - Get question and answer history"
+					}
+				},
+				{
+					"name": "GET TIMER INFO - Test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/{{attemptId}}/timer",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"{{attemptId}}",
+								"timer"
+							]
+						},
+						"description": "✅ CORRECTED URL - Get timer information"
+					}
+				}
+			]
+		},
+		{
+			"name": "Complete Flow Test (CORRECTED)",
+			"item": [
+				{
+					"name": "1. START QUIZ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.to.have.status(200)) {",
+									"    const response = pm.response.json();",
+									"    pm.collectionVariables.set('attemptId', response.attemptId);",
+									"    console.log('Quiz started - attemptId:', response.attemptId);",
+									"    console.log('Quiz questions:', response.quizQuestions);",
+									"} else {",
+									"    console.log('Failed to start quiz:', pm.response.text());",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/start/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"start",
+								"1"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						}
+					}
+				},
+				{
+					"name": "2. SUBMIT ANSWER",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.to.have.status(200)) {",
+									"    const response = pm.response.json();",
+									"    console.log('Answer submitted - isCorrect:', response.isCorrect, 'marks:', response.marks);",
+									"} else {",
+									"    console.log('Failed to submit answer:', pm.response.text());",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/answer?attemptId={{attemptId}}&questionId=1&selectedOptionId=3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"answer"
+							],
+							"query": [
+								{
+									"key": "attemptId",
+									"value": "{{attemptId}}"
+								},
+								{
+									"key": "questionId",
+									"value": "1"
+								},
+								{
+									"key": "selectedOptionId",
+									"value": "3"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						}
+					}
+				},
+				{
+					"name": "3. GET STATUS",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/{{attemptId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"{{attemptId}}",
+								"status"
+							]
+						}
+					}
+				},
+				{
+					"name": "4. SUBMIT QUIZ",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/attempts/submit/{{attemptId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"attempts",
+								"submit",
+								"{{attemptId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						}
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set base URL",
+					"if (!pm.collectionVariables.get('baseUrl')) {",
+					"    pm.collectionVariables.set('baseUrl', 'http://localhost:8084'); // Correct port",
+					"}",
+					"// Set default attemptId",
+					"if (!pm.collectionVariables.get('attemptId')) {",
+					"    pm.collectionVariables.set('attemptId', '123456789');",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8084",
+			"description": "✅ CORRECT: Base URL for Quiz Attempt service (Port 8084)"
+		},
+		{
+			"key": "attemptId",
+			"value": "123456789",
+			"description": "Quiz attempt ID for testing"
+		}
+	]
+}

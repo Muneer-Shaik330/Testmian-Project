@@ -1,0 +1,229 @@
+{
+  "superAdmin": {
+    "createUser": {
+      "fullName": "Super Administrator",
+      "email": "superadmin@quizapp.com",
+      "password": "Admin123!",
+      "role": "SUPERADMIN"
+    },
+    "login": {
+      "email": "superadmin@quizapp.com",
+      "password": "Admin123!",
+      "deviceInfo": "Postman Test",
+      "ipAddress": "127.0.0.1"
+    }
+  },
+  "candidates": [
+    {
+      "name": "john-doe",
+      "request": {
+        "email": "john.doe@company.com",
+        "fullName": "John Doe"
+      }
+    },
+    {
+      "name": "jane-smith",
+      "request": {
+        "email": "jane.smith@company.com",
+        "fullName": "Jane Smith"
+      }
+    },
+    {
+      "name": "bob-johnson",
+      "request": {
+        "email": "bob.johnson@company.com",
+        "fullName": "Bob Johnson"
+      }
+    },
+    {
+      "name": "alice-wilson",
+      "request": {
+        "email": "alice.wilson@company.com",
+        "fullName": "Alice Wilson"
+      }
+    },
+    {
+      "name": "charlie-brown",
+      "request": {
+        "email": "charlie.brown@company.com",
+        "fullName": "Charlie Brown"
+      }
+    }
+  ],
+  "quizzes": [
+    {
+      "name": "java-basics",
+      "request": {
+        "title": "Java Programming Basics",
+        "description": "Test your fundamental Java programming knowledge",
+        "durationMinutes": 45,
+        "difficulty": "EASY",
+        "isActive": true
+      }
+    },
+    {
+      "name": "java-advanced",
+      "request": {
+        "title": "Advanced Java Programming",
+        "description": "Advanced Java concepts including multithreading and design patterns",
+        "durationMinutes": 90,
+        "difficulty": "HARD",
+        "isActive": true
+      }
+    },
+    {
+      "name": "spring-boot",
+      "request": {
+        "title": "Spring Boot Fundamentals",
+        "description": "Learn Spring Boot framework and microservices development",
+        "durationMinutes": 60,
+        "difficulty": "MEDIUM",
+        "isActive": true
+      }
+    },
+    {
+      "name": "database-design",
+      "request": {
+        "title": "Database Design Principles",
+        "description": "Database normalization, ER modeling, and SQL optimization",
+        "durationMinutes": 75,
+        "difficulty": "MEDIUM",
+        "isActive": true
+      }
+    },
+    {
+      "name": "react-basics",
+      "request": {
+        "title": "React.js Fundamentals",
+        "description": "React components, hooks, and state management",
+        "durationMinutes": 50,
+        "difficulty": "EASY",
+        "isActive": true
+      }
+    }
+  ],
+  "quizQuestions": [
+    {
+      "quizName": "java-basics",
+      "request": {
+        "quizId": "{{quizId}}",
+        "questionId": 1,
+        "marks": 1.0
+      }
+    },
+    {
+      "quizName": "java-basics",
+      "request": {
+        "quizId": "{{quizId}}",
+        "questionId": 2,
+        "marks": 1.5
+      }
+    },
+    {
+      "quizName": "java-basics",
+      "request": {
+        "quizId": "{{quizId}}",
+        "questionId": 3,
+        "marks": 2.0
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "scenario": "assign-to-john",
+      "request": {
+        "quizId": "{{quizId}}",
+        "candidateId": "{{candidateId}}",
+        "assignedBy": 1
+      }
+    },
+    {
+      "scenario": "multiple-assignments",
+      "requests": [
+        {
+          "quizId": "{{quizId1}}",
+          "candidateId": "{{candidateId1}}",
+          "assignedBy": 1
+        },
+        {
+          "quizId": "{{quizId2}}",
+          "candidateId": "{{candidateId2}}",
+          "assignedBy": 1
+        }
+      ]
+    }
+  ],
+  "statusUpdates": [
+    {
+      "statusKey": "STARTED",
+      "description": "Mark assignment as started"
+    },
+    {
+      "statusKey": "COMPLETED",
+      "description": "Mark assignment as completed"
+    },
+    {
+      "statusKey": "AUTO_SUBMITTED",
+      "description": "Mark assignment as auto-submitted"
+    },
+    {
+      "statusKey": "EXPIRED",
+      "description": "Mark assignment as expired"
+    }
+  ],
+  "batchOperations": {
+    "createMultipleCandidates": {
+      "fullName": "Batch Candidate",
+      "emails": [
+        "candidate1@batch.com",
+        "candidate2@batch.com",
+        "candidate3@batch.com"
+      ]
+    }
+  },
+  "curlCommands": {
+    "createSuperAdmin": "curl -X POST http://localhost:8082/super-admin/create-user -H 'Content-Type: application/json' -d '{\"fullName\": \"Super Administrator\", \"email\": \"superadmin@quizapp.com\", \"password\": \"Admin123!\", \"role\": \"SUPERADMIN\"}'",
+    "login": "curl -X POST http://localhost:8082/auth/login -H 'Content-Type: application/json' -d '{\"email\": \"superadmin@quizapp.com\", \"password\": \"Admin123!\", \"deviceInfo\": \"Postman Test\", \"ipAddress\": \"127.0.0.1\"}'",
+    "createCandidate": "curl -X POST 'http://localhost:8082/api/candidates/create?email=candidate1@quizapp.com&fullName=John Doe' -H 'Authorization: Bearer YOUR_TOKEN'",
+    "createQuiz": "curl -X POST http://localhost:8082/api/quiz -H 'Content-Type: application/json' -H 'Authorization: Bearer YOUR_TOKEN' -d '{\"title\": \"Java Programming Quiz\", \"description\": \"Test your Java programming knowledge\", \"durationMinutes\": 60, \"difficulty\": \"MEDIUM\", \"isActive\": true}'",
+    "createAssignment": "curl -X POST 'http://localhost:8082/api/assignments?quizId=1&candidateId=1&assignedBy=1' -H 'Authorization: Bearer YOUR_TOKEN'"
+  },
+  "testingSequence": [
+    {
+      "step": 1,
+      "action": "Create Super Admin",
+      "url": "POST /super-admin/create-user",
+      "expectedResult": "User created successfully"
+    },
+    {
+      "step": 2,
+      "action": "Login",
+      "url": "POST /auth/login",
+      "expectedResult": "JWT token returned"
+    },
+    {
+      "step": 3,
+      "action": "Create Candidates",
+      "url": "POST /api/candidates/create",
+      "expectedResult": "Candidates created with magic links"
+    },
+    {
+      "step": 4,
+      "action": "Create Quizzes",
+      "url": "POST /api/quiz",
+      "expectedResult": "Quizzes created successfully"
+    },
+    {
+      "step": 5,
+      "action": "Add Questions to Quiz",
+      "url": "POST /api/quizzes/{quizId}/questions",
+      "expectedResult": "Questions added to quiz"
+    },
+    {
+      "step": 6,
+      "action": "Create Assignments",
+      "url": "POST /api/assignments",
+      "expectedResult": "Assignments created with unique links"
+    }
+  ]
+}
