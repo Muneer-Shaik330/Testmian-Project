@@ -1,0 +1,1 @@
+ALTER TABLE auth_methods MODIFY COLUMN auth_method_id BIGINT AUTO_INCREMENT;

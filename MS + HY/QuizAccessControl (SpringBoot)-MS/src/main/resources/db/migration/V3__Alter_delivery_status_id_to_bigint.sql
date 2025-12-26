@@ -1,0 +1,1 @@
+ALTER TABLE delivery_statuses MODIFY COLUMN delivery_status_id BIGINT AUTO_INCREMENT;
